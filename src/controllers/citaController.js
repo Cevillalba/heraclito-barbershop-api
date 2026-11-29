@@ -38,9 +38,104 @@ exports.crearCita = async (req, res) => {
 
 exports.listarCitas = async (req, res) => {
   try {
-    const citas = await Cita.findAll({ include: ['cliente', 'barbero', 'servicio'] });
+    // Se excluye la contraseña (encriptada) de cliente y barbero para no exponerla en la respuesta.
+    const sinPassword = { exclude: ['password'] };
+    const citas = await Cita.findAll({
+      include: [
+        { association: 'cliente', attributes: sinPassword },
+        { association: 'barbero', attributes: sinPassword },
+        'servicio'
+      ]
+    });
     return res.status(200).json({ exito: true, datos: citas });
   } catch (error) {
     return res.status(500).json({ exito: false, mensaje: 'Error al obtener las citas.' });
+  }
+};
+
+// Estados válidos de una cita (los mismos del modelo Cita).
+const ESTADOS_VALIDOS = ['CONFIRMADA', 'CANCELADA', 'FINALIZADA'];
+
+// Solo el administrador, el cliente o el barbero de la cita pueden modificarla o eliminarla.
+const puedeGestionarCita = (usuario, cita) =>
+  usuario.rol === 'ADMINISTRADOR' || usuario.id === cita.cliente_id || usuario.id === cita.barbero_id;
+
+/**
+ * Actualiza una cita existente (PUT /api/v1/citas/:id).
+ * Recibe en el body, de forma opcional: fecha_hora, estado, barbero_id, servicio_id.
+ * Si cambia el servicio, el precio_total se recalcula con el precio del nuevo servicio.
+ */
+exports.actualizarCita = async (req, res) => {
+  try {
+    const cita = await Cita.findByPk(req.params.id);
+    if (!cita) {
+      return res.status(404).json({ exito: false, mensaje: 'La cita no existe.' });
+    }
+    if (!puedeGestionarCita(req.usuario, cita)) {
+      return res.status(403).json({ exito: false, mensaje: 'No tiene permiso para modificar esta cita.' });
+    }
+
+    const { fecha_hora, estado, barbero_id, servicio_id } = req.body;
+    const cambios = {};
+
+    if (estado !== undefined) {
+      if (!ESTADOS_VALIDOS.includes(estado)) {
+        return res.status(400).json({ exito: false, mensaje: 'Estado inválido. Use CONFIRMADA, CANCELADA o FINALIZADA.' });
+      }
+      cambios.estado = estado;
+    }
+
+    if (fecha_hora !== undefined) {
+      if (Number.isNaN(new Date(fecha_hora).getTime())) {
+        return res.status(400).json({ exito: false, mensaje: 'La fecha y hora no tienen un formato válido.' });
+      }
+      cambios.fecha_hora = fecha_hora;
+    }
+
+    if (barbero_id !== undefined) {
+      const barbero = await Usuario.findOne({ where: { id: barbero_id, rol: 'BARBERO' } });
+      if (!barbero) {
+        return res.status(404).json({ exito: false, mensaje: 'El barbero seleccionado no existe.' });
+      }
+      cambios.barbero_id = barbero_id;
+    }
+
+    if (servicio_id !== undefined) {
+      const servicio = await Servicio.findByPk(servicio_id);
+      if (!servicio) {
+        return res.status(404).json({ exito: false, mensaje: 'El servicio seleccionado no existe en el catálogo.' });
+      }
+      cambios.servicio_id = servicio_id;
+      cambios.precio_total = servicio.precio;
+    }
+
+    if (Object.keys(cambios).length === 0) {
+      return res.status(400).json({ exito: false, mensaje: 'No se enviaron datos para actualizar.' });
+    }
+
+    await cita.update(cambios);
+    return res.status(200).json({ exito: true, mensaje: 'Cita actualizada exitosamente.', datos: cita });
+  } catch (error) {
+    return res.status(500).json({ exito: false, mensaje: 'Ocurrió un error interno al actualizar la cita.' });
+  }
+};
+
+/**
+ * Elimina una cita (DELETE /api/v1/citas/:id).
+ */
+exports.eliminarCita = async (req, res) => {
+  try {
+    const cita = await Cita.findByPk(req.params.id);
+    if (!cita) {
+      return res.status(404).json({ exito: false, mensaje: 'La cita no existe.' });
+    }
+    if (!puedeGestionarCita(req.usuario, cita)) {
+      return res.status(403).json({ exito: false, mensaje: 'No tiene permiso para eliminar esta cita.' });
+    }
+
+    await cita.destroy();
+    return res.status(200).json({ exito: true, mensaje: 'Cita eliminada exitosamente.' });
+  } catch (error) {
+    return res.status(500).json({ exito: false, mensaje: 'Ocurrió un error interno al eliminar la cita.' });
   }
 };
