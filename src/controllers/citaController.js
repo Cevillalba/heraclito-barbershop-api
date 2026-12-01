@@ -2,7 +2,26 @@ const { Cita, Usuario, Servicio } = require('../models');
 
 exports.crearCita = async (req, res) => {
   try {
-    const { cliente_id, barbero_id, servicio_id, fecha_hora } = req.body;
+    const { barbero_id, servicio_id, fecha_hora } = req.body;
+    const usuario = req.usuario || {};
+
+    // DEF-005: un cliente solo puede agendar a su propio nombre (se toma el id del token).
+    let cliente_id = req.body.cliente_id;
+    if (usuario.rol === 'CLIENTE') {
+      if (cliente_id !== undefined && Number(cliente_id) !== Number(usuario.id)) {
+        return res.status(403).json({ exito: false, mensaje: 'Solo puede agendar citas a su propio nombre.' });
+      }
+      cliente_id = usuario.id;
+    }
+
+    // DEF-004: la fecha debe ser válida y futura.
+    const fecha = new Date(fecha_hora);
+    if (!fecha_hora || Number.isNaN(fecha.getTime())) {
+      return res.status(400).json({ exito: false, mensaje: 'La fecha y hora no tienen un formato válido.' });
+    }
+    if (fecha.getTime() <= Date.now()) {
+      return res.status(400).json({ exito: false, mensaje: 'La fecha y la hora de la cita deben ser futuras.' });
+    }
 
     const barbero = await Usuario.findOne({ where: { id: barbero_id, rol: 'BARBERO' } });
     const servicio = await Servicio.findByPk(servicio_id);
@@ -12,6 +31,12 @@ exports.crearCita = async (req, res) => {
         exito: false,
         mensaje: "El barbero seleccionado o el servicio no existen en el catálogo."
       });
+    }
+
+    // DEF-006: el barbero no puede tener dos citas confirmadas a la misma fecha y hora.
+    const ocupado = await Cita.findOne({ where: { barbero_id, fecha_hora, estado: 'CONFIRMADA' } });
+    if (ocupado) {
+      return res.status(409).json({ exito: false, mensaje: 'El barbero ya tiene una cita en ese horario. Elija otra hora.' });
     }
 
     const nuevaCita = await Cita.create({
@@ -40,7 +65,12 @@ exports.listarCitas = async (req, res) => {
   try {
     // Se excluye la contraseña (encriptada) de cliente y barbero para no exponerla en la respuesta.
     const sinPassword = { exclude: ['password'] };
+    // DEF-007: cada usuario ve solo sus citas; el administrador ve todas.
+    const usuario = req.usuario || {};
+    const where = usuario.rol === 'CLIENTE' ? { cliente_id: usuario.id }
+      : usuario.rol === 'BARBERO' ? { barbero_id: usuario.id } : {};
     const citas = await Cita.findAll({
+      where,
       include: [
         { association: 'cliente', attributes: sinPassword },
         { association: 'barbero', attributes: sinPassword },
