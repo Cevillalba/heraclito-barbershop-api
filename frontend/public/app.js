@@ -52,6 +52,7 @@ function logout() {
   localStorage.removeItem('bsp_user');
   document.getElementById('appSection').classList.add('hidden');
   document.getElementById('userBar').classList.add('hidden');
+  document.getElementById('loginWrapper')?.classList.remove('hidden');
   document.getElementById('loginSection').classList.remove('hidden');
 }
 
@@ -64,6 +65,7 @@ function showTab(tabId, btn) {
 
 async function iniciarPanel() {
   if (!token || !currentUser) return;
+  document.getElementById('loginWrapper')?.classList.add('hidden');
   document.getElementById('loginSection').classList.add('hidden');
   document.getElementById('appSection').classList.remove('hidden');
   document.getElementById('userBar').classList.remove('hidden');
