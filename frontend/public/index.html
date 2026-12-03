@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BarberShop PRO — Heráclito Barbershop | SENA ADSO</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-badge">✂️</span>
+      <div>
+        <h1>BarberShop PRO</h1>
+        <small>Heráclito Barbershop • SENA ADSO Ficha 3336171</small>
+      </div>
+    </div>
+    <div id="userBar" class="user-bar hidden">
+      <span id="userInfo" class="badge-role"></span>
+      <button class="btn btn-outline" onclick="logout()">Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="loginSection" class="card login-card">
+      <h2>Iniciar Sesión en el Sistema</h2>
+      <p class="muted">Selecciona un perfil rápido de prueba o ingresa tus credenciales:</p>
+
+      <div class="quick-roles">
+        <button type="button" class="btn-chip" onclick="fillLogin('admin@heraclito.com')">Admin</button>
+        <button type="button" class="btn-chip" onclick="fillLogin('recepcion@heraclito.com')">Recepción</button>
+        <button type="button" class="btn-chip" onclick="fillLogin('mateo.barbero@heraclito.com')">Barbero</button>
+        <button type="button" class="btn-chip" onclick="fillLogin('cliente@heraclito.com')">Cliente</button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <label>Correo electrónico</label>
+        <input type="email" id="loginCorreo" value="admin@heraclito.com" required />
+
+        <label>Contraseña</label>
+        <input type="password" id="loginPassword" value="Admin123*" required />
+
+        <button type="submit" class="btn btn-primary full-width">Ingresar al Sistema</button>
+      </form>
+      <div id="loginAlert" class="alert hidden"></div>
+    </section>
+
+    <section id="appSection" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Citas Registradas</span>
+          <strong id="kpiCitas" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Citas Pendientes / Confirmadas</span>
+          <strong id="kpiPendientes" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Servicios Activos</span>
+          <strong id="kpiServicios" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Recaudo Total Caja</span>
+          <strong id="kpiCaja" class="kpi-value">$0</strong>
+        </div>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab-btn active" onclick="showTab('tabCitas', this)">📅 Agenda de Citas</button>
+        <button class="tab-btn" onclick="showTab('tabServicios', this)">💈 Catálogo de Servicios</button>
+        <button class="tab-btn" onclick="showTab('tabCaja', this)">💳 Caja y Facturación</button>
+      </nav>
+
+      <div id="globalAlert" class="alert hidden"></div>
+
+      <div id="tabCitas" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Agendar Nueva Cita</h3>
+            <form id="citaForm" onsubmit="crearCita(event)">
+              <div id="clienteSelectGroup">
+                <label>Cliente</label>
+                <select id="citaCliente"></select>
+              </div>
+
+              <label>Barbero</label>
+              <select id="citaBarbero" required></select>
+
+              <label>Servicio</label>
+              <select id="citaServicio" required></select>
+
+              <div class="row-2">
+                <div>
+                  <label>Fecha</label>
+                  <input type="date" id="citaFecha" required />
+                </div>
+                <div>
+                  <label>Hora de inicio</label>
+                  <select id="citaHora" required>
+                    <option value="09:00">09:00</option>
+                    <option value="10:00">10:00</option>
+                    <option value="11:00">11:00</option>
+                    <option value="14:00">14:00</option>
+                    <option value="15:00">15:00</option>
+                    <option value="16:00">16:00</option>
+                    <option value="17:00">17:00</option>
+                  </select>
+                </div>
+              </div>
+
+              <label>Observaciones</label>
+              <input type="text" id="citaObs" placeholder="Ej. Degradado bajo, arreglo de barba..." />
+
+              <button type="submit" class="btn btn-primary full-width">Confirmar Reserva</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header-flex">
+              <h3>Listado de Citas</h3>
+              <button class="btn btn-outline btn-sm" onclick="cargarCitas()">↻ Actualizar</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Fecha / Hora</th>
+                    <th>Cliente</th>
+                    <th>Barbero</th>
+                    <th>Servicio</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaCitas"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tabServicios" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card" id="formServicioCard">
+            <h3>Registrar Nuevo Servicio (Solo Admin)</h3>
+            <form id="servicioForm" onsubmit="crearServicio(event)">
+              <label>Nombre del servicio</label>
+              <input type="text" id="srvNombre" placeholder="Ej. Corte + Barba + Vaporizador" required />
+
+              <label>Descripción</label>
+              <input type="text" id="srvDesc" placeholder="Detalle del servicio..." />
+
+              <div class="row-2">
+                <div>
+                  <label>Precio (COP)</label>
+                  <input type="number" id="srvPrecio" min="1000" step="500" placeholder="35000" required />
+                </div>
+                <div>
+                  <label>Duración (minutos)</label>
+                  <input type="number" id="srvDuracion" min="10" step="5" value="30" required />
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary full-width">Guardar Servicio</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Catálogo Vigente</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Servicio</th>
+                    <th>Descripción</th>
+                    <th>Duración</th>
+                    <th>Precio</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaServicios"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tabCaja" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Registrar Pago de Cita (Admin / Recepción)</h3>
+            <form id="pagoForm" onsubmit="registrarPago(event)">
+              <label>Seleccionar Cita Pendiente de Cobro</label>
+              <select id="pagoCitaId" onchange="actualizarMontoSugerido()" required></select>
+
+              <label>Monto a Cobrar (COP)</label>
+              <input type="number" id="pagoMonto" min="1000" required />
+
+              <label>Método de Pago</label>
+              <select id="pagoMetodo">
+                <option value="EFECTIVO">Efectivo</option>
+                <option value="NEQUI">Nequi</option>
+                <option value="DAVIPLATA">Daviplata</option>
+                <option value="TARJETA">Tarjeta Débito / Crédito</option>
+              </select>
+
+              <label>Referencia / Comprobante</label>
+              <input type="text" id="pagoRef" placeholder="Ej. NQ-10293 o Caja-01" />
+
+              <button type="submit" id="btnCobrar" class="btn btn-success full-width">Liquidar y Emitir Recibo</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header-flex">
+              <h3>Historial de Pagos y Arqueo</h3>
+              <button class="btn btn-outline btn-sm" onclick="cargarPagos()">↻ Actualizar</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Recibo</th>
+                    <th>Cita</th>
+                    <th>Cliente</th>
+                    <th>Servicio</th>
+                    <th>Método</th>
+                    <th>Monto</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaPagos"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
