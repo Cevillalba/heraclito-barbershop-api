@@ -7,11 +7,13 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div class="bg-backdrop" aria-hidden="true"></div>
+
   <header class="topbar">
     <div class="brand">
       <span class="logo-badge">✂️</span>
       <div>
-        <h1>BarberShop PRO</h1>
+        <h1>BarberShop <span class="brand-accent">PRO</span></h1>
         <small>Heráclito Barbershop • SENA ADSO Ficha 3336171</small>
       </div>
     </div>
@@ -22,28 +24,30 @@
   </header>
 
   <main class="container">
-    <section id="loginSection" class="card login-card">
-      <h2>Iniciar Sesión en el Sistema</h2>
-      <p class="muted">Selecciona un perfil rápido de prueba o ingresa tus credenciales:</p>
+    <div id="loginWrapper" class="login-wrapper">
+      <section id="loginSection" class="card login-card">
+        <h2>Iniciar Sesión en el Sistema</h2>
+        <p class="muted">Selecciona un perfil rápido de prueba o ingresa tus credenciales:</p>
 
-      <div class="quick-roles">
-        <button type="button" class="btn-chip" onclick="fillLogin('admin@heraclito.com')">Admin</button>
-        <button type="button" class="btn-chip" onclick="fillLogin('recepcion@heraclito.com')">Recepción</button>
-        <button type="button" class="btn-chip" onclick="fillLogin('mateo.barbero@heraclito.com')">Barbero</button>
-        <button type="button" class="btn-chip" onclick="fillLogin('cliente@heraclito.com')">Cliente</button>
-      </div>
+        <div class="quick-roles">
+          <button type="button" class="btn-chip" onclick="fillLogin('admin@heraclito.com')">Admin</button>
+          <button type="button" class="btn-chip" onclick="fillLogin('recepcion@heraclito.com')">Recepción</button>
+          <button type="button" class="btn-chip" onclick="fillLogin('mateo.barbero@heraclito.com')">Barbero</button>
+          <button type="button" class="btn-chip" onclick="fillLogin('cliente@heraclito.com')">Cliente</button>
+        </div>
 
-      <form id="loginForm" onsubmit="handleLogin(event)">
-        <label>Correo electrónico</label>
-        <input type="email" id="loginCorreo" value="admin@heraclito.com" required />
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <label>Correo electrónico</label>
+          <input type="email" id="loginCorreo" value="admin@heraclito.com" required />
 
-        <label>Contraseña</label>
-        <input type="password" id="loginPassword" value="Admin123*" required />
+          <label>Contraseña</label>
+          <input type="password" id="loginPassword" value="Admin123*" required />
 
-        <button type="submit" class="btn btn-primary full-width">Ingresar al Sistema</button>
-      </form>
-      <div id="loginAlert" class="alert hidden"></div>
-    </section>
+          <button type="submit" class="btn btn-primary full-width">Ingresar al Sistema</button>
+        </form>
+        <div id="loginAlert" class="alert hidden"></div>
+      </section>
+    </div>
 
     <section id="appSection" class="hidden">
       <div class="kpi-grid">
