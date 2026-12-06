@@ -1,5 +1,10 @@
 const pool = require('../config/db');
 
+// Fecha de hoy en Colombia (YYYY-MM-DD) para impedir citas en el pasado.
+function hoyColombia() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
+}
+
 exports.listarCitas = async (req, res) => {
   try {
     const { fecha, barbero_id } = req.query;
@@ -52,6 +57,10 @@ exports.agendarCita = async (req, res) => {
     return res.status(400).json({ ok: false, message: 'Todos los campos de la cita son obligatorios' });
   }
 
+  if (String(fecha) < hoyColombia()) {
+    return res.status(400).json({ ok: false, message: 'La fecha de la cita no puede estar en el pasado' });
+  }
+
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
@@ -97,14 +106,34 @@ exports.actualizarEstadoCita = async (req, res) => {
     const { id } = req.params;
     const { estado, fecha, hora_inicio } = req.body;
 
+    const [actual] = await pool.query('SELECT id, cliente_id, barbero_id FROM citas WHERE id = ?', [id]);
+    if (actual.length === 0) return res.status(404).json({ ok: false, message: 'Cita no encontrada' });
+    const cita = actual[0];
+
+    // Control de acceso: ADMIN y RECEPCION gestionan todo; el BARBERO solo sus citas;
+    // el CLIENTE solo puede cancelar las suyas.
+    const { rol, id: userId } = req.user;
+    if (rol === 'BARBERO' && cita.barbero_id !== userId) {
+      return res.status(403).json({ ok: false, message: 'Acceso denegado (403): la cita pertenece a otro barbero' });
+    }
+    if (rol === 'CLIENTE') {
+      if (cita.cliente_id !== userId) {
+        return res.status(403).json({ ok: false, message: 'Acceso denegado (403): la cita pertenece a otro cliente' });
+      }
+      if (fecha || hora_inicio || estado !== 'CANCELADA') {
+        return res.status(403).json({ ok: false, message: 'Acceso denegado (403): el cliente solo puede cancelar su cita' });
+      }
+    }
+
     if (fecha && hora_inicio) {
-      const [actual] = await pool.query('SELECT barbero_id FROM citas WHERE id = ?', [id]);
-      if (actual.length === 0) return res.status(404).json({ ok: false, message: 'Cita no encontrada' });
+      if (String(fecha) < hoyColombia()) {
+        return res.status(400).json({ ok: false, message: 'La fecha de la cita no puede estar en el pasado' });
+      }
 
       const [cruce] = await pool.query(
         `SELECT id FROM citas WHERE barbero_id = ? AND fecha = ? AND hora_inicio = ?
          AND estado IN ('PENDIENTE', 'CONFIRMADA') AND id <> ?`,
-        [actual[0].barbero_id, fecha, hora_inicio, id]
+        [cita.barbero_id, fecha, hora_inicio, id]
       );
       if (cruce.length > 0) {
         return res.status(409).json({ ok: false, message: 'El horario destino ya está ocupado' });
