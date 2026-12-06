@@ -164,7 +164,7 @@ async function cargarCitas() {
         <td>${c.servicio_nombre} ($${Number(c.servicio_precio).toLocaleString('es-CO')})</td>
         <td><span class="status-pill st-${c.estado}">${c.estado}</span></td>
         <td>
-          ${c.estado === 'PENDIENTE' ? `<button class="btn-confirm" onclick="cambiarEstado(${c.id}, 'CONFIRMADA')">Confirmar</button>` : ''}
+          ${c.estado === 'PENDIENTE' && currentUser.rol !== 'CLIENTE' ? `<button class="btn-confirm" onclick="cambiarEstado(${c.id}, 'CONFIRMADA')">Confirmar</button>` : ''}
           ${['PENDIENTE', 'CONFIRMADA'].includes(c.estado) ? `<button class="btn-danger" onclick="cambiarEstado(${c.id}, 'CANCELADA')">Cancelar</button>` : '-'}
         </td>
       </tr>
