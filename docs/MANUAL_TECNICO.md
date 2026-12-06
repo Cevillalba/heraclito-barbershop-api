@@ -1,8 +1,3 @@
----
-
-### 2. `docs/MANUAL_TECNICO.md` (Arquitectura, Modelo de Datos y Endpoints)
-
-```markdown
 # Manual Técnico — BarberShop PRO (Heráclito Barbershop)
 
 ## 1. Arquitectura Cliente-Servidor (3 Capas)
@@ -17,7 +12,7 @@ Almacena los actores del sistema diferenciados por su rol operativo.
 - `id` (`INT`, PK, `AUTO_INCREMENT`): Identificador único del usuario.
 - `nombre` (`VARCHAR(100)`, `NOT NULL`): Nombre completo.
 - `correo` (`VARCHAR(100)`, `UNIQUE`, `NOT NULL`): Correo electrónico de acceso.
-- `password` (`VARCHAR(255)`, `NOT NULL`): Contraseña encriptada.
+- `password_hash` (`VARCHAR(255)`, `NOT NULL`): Contraseña encriptada.
 - `rol` (`ENUM('ADMIN','RECEPCION','BARBERO','CLIENTE')`, `NOT NULL`): Perfil de permisos.
 - `especialidad` (`VARCHAR(100)`, `NULL`): Especialidad técnica (aplica a barberos).
 
@@ -40,7 +35,7 @@ Registro de reservas agendadas entre clientes y barberos.
 - `observaciones` (`VARCHAR(255)`, `NULL`): Indicaciones del corte o arreglo.
 - `estado` (`ENUM('PENDIENTE','CONFIRMADA','COMPLETADA','CANCELADA')`): Estado del flujo de atención.
 
-### Tabla `pagos`
+### Tabla `pagos_facturas`
 Soporte financiero y arqueo de caja asociado a las citas atendidas.
 - `id` (`INT`, PK, `AUTO_INCREMENT`): Número de recibo (`#REC-ID`).
 - `cita_id` (`INT`, FK -> `citas.id`, `UNIQUE`, `NOT NULL`): Cita liquidada.
@@ -58,5 +53,5 @@ Soporte financiero y arqueo de caja asociado a las citas atendidas.
 | `POST` | `/api/servicios` | Registro de un nuevo servicio | `ADMIN` |
 | `GET` | `/api/citas` | Listado general o filtrado de reservas | Autenticado |
 | `POST` | `/api/citas` | Creación de cita con validación de cruces | Autenticado |
-| `PATCH` | `/api/citas/:id` | Actualización de estado (`CONFIRMADA` / `CANCELADA`) | `ADMIN`, `RECEPCION`, `BARBERO` |
+| `PATCH` | `/api/citas/:id` | Cambio de estado o reprogramación. `ADMIN` y `RECEPCION` sobre cualquier cita; `BARBERO` solo sobre las suyas; `CLIENTE` solo puede cancelar las suyas | Autenticado (con validación de propiedad) |
 | `GET` | `/api/pagos` | Historial de recibos y total recaudado | `ADMIN`, `RECEPCION` |

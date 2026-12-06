@@ -1,6 +1,10 @@
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'Heraclito_BarberShop_PRO_SENA_3336171_2026';
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  throw new Error('Falta la variable de entorno JWT_SECRET en producción');
+}
+// Solo para desarrollo local: en producción se exige JWT_SECRET.
+const JWT_SECRET = process.env.JWT_SECRET || 'dev_only_secret_cambiar_en_produccion';
 
 function authRequired(req, res, next) {
   const authHeader = req.headers.authorization || '';

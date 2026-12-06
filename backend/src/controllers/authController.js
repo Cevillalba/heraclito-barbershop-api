@@ -20,10 +20,7 @@ exports.login = async (req, res) => {
     }
 
     const user = rows[0];
-    const isBcrypt = user.password_hash.startsWith('$2a$') || user.password_hash.startsWith('$2b$');
-    const validPassword = isBcrypt
-      ? await bcrypt.compare(password, user.password_hash)
-      : password === user.password_hash;
+    const validPassword = await bcrypt.compare(password, user.password_hash);
 
     if (!validPassword) {
       return res.status(401).json({ ok: false, message: 'Credenciales inválidas' });
