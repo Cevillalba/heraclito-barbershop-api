@@ -59,12 +59,12 @@ CREATE TABLE pagos_facturas (
 ) ENGINE=InnoDB;
 
 INSERT INTO usuarios (nombre, correo, telefono, password_hash, rol, especialidad) VALUES
-('César Villalba (Admin)', 'admin@heraclito.com', '3105550101', 'Admin123*', 'ADMIN', NULL),
-('Natalia Recepción', 'recepcion@heraclito.com', '3105550102', 'Admin123*', 'RECEPCION', NULL),
-('Mateo Silva', 'mateo.barbero@heraclito.com', '3105550103', 'Admin123*', 'BARBERO', 'Fade, Navaja y Barba Clásica'),
-('Julián Torres', 'julian.barbero@heraclito.com', '3105550104', 'Admin123*', 'BARBERO', 'Cortes Urbanos y Diseño'),
-('Alejo Mendoza', 'cliente@heraclito.com', '3105550105', 'Admin123*', 'CLIENTE', NULL),
-('Valeria Rojas', 'valeria@heraclito.com', '3105550106', 'Admin123*', 'CLIENTE', NULL);
+('César Villalba (Admin)', 'admin@heraclito.com', '3105550101', '$2a$10$Vm/wBbVLyeG9bdsHTixCIOmSexE2iZaeLoNXA4PSZWBjcNtDwNfue', 'ADMIN', NULL),
+('Natalia Recepción', 'recepcion@heraclito.com', '3105550102', '$2a$10$Vm/wBbVLyeG9bdsHTixCIOmSexE2iZaeLoNXA4PSZWBjcNtDwNfue', 'RECEPCION', NULL),
+('Mateo Silva', 'mateo.barbero@heraclito.com', '3105550103', '$2a$10$Vm/wBbVLyeG9bdsHTixCIOmSexE2iZaeLoNXA4PSZWBjcNtDwNfue', 'BARBERO', 'Fade, Navaja y Barba Clásica'),
+('Julián Torres', 'julian.barbero@heraclito.com', '3105550104', '$2a$10$Vm/wBbVLyeG9bdsHTixCIOmSexE2iZaeLoNXA4PSZWBjcNtDwNfue', 'BARBERO', 'Cortes Urbanos y Diseño'),
+('Alejo Mendoza', 'cliente@heraclito.com', '3105550105', '$2a$10$Vm/wBbVLyeG9bdsHTixCIOmSexE2iZaeLoNXA4PSZWBjcNtDwNfue', 'CLIENTE', NULL),
+('Valeria Rojas', 'valeria@heraclito.com', '3105550106', '$2a$10$Vm/wBbVLyeG9bdsHTixCIOmSexE2iZaeLoNXA4PSZWBjcNtDwNfue', 'CLIENTE', NULL);
 
 INSERT INTO servicios (nombre, descripcion, precio, duracion_min) VALUES
 ('Corte Clásico / Degradado (Fade)', 'Corte personalizado con máquina, tijera y acabado a navaja.', 25000.00, 30),
